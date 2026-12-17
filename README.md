@@ -1,60 +1,71 @@
 # AI Engineering Toolkit
 
-Reusable skills for improving how engineers work with AI agents.
+**Find where your AI workflow hands work back to you.** Three Markdown skills for Kiro help QA engineers trace unnecessary interruptions, propose a small change and review the exact patch before applying it.
 
-## Audit Kiro workflows
+A reviewer flags a possible race condition. You ask it to check the logs, look for a counterexample and explain the impact. If you type those same follow-ups every morning, which part of the review should change?
 
-[audit-kiro-workflows](skills/audit-kiro-workflows/SKILL.md) maps your Kiro setup and shows where a human has to carry context between tasks. It prioritizes nightly test failures and merge request reviews. The audit preserves two decisions for the author: approving the Jira ticket text and reviewing the diff before opening a merge request.
+[Try the synthetic walkthrough](examples/review-handoff.md) · [Measure a pilot](docs/pilot.md) · [Roadmap](ROADMAP.md)
 
-## Analyze audit results
+## How the skills work together
 
-[analyze-audit-results](skills/analyze-audit-results/SKILL.md) checks an existing audit against its evidence and recommends one change to try first. It drafts the rule or pseudocode, synthetic test cases, a rollback plan and a pilot. If evidence is insufficient, it identifies what to measure next. It does not apply changes.
+```mermaid
+flowchart TD
+    A[Permitted local instructions] --> B[Audit workflows]
+    B --> C[Internal report with evidence]
+    C --> D[Analyze findings]
+    D -->|Evidence missing| E[Measure or verify first]
+    D -->|One supported change| F[Preview exact patch]
+    F --> G{Author decision}
+    G -->|Revise| F
+    G -->|Cancel| H[No edits]
+    G -->|Approve revision| I{Files unchanged?}
+    I -->|No| F
+    I -->|Yes| J[Apply locally and verify]
+    J --> K[Human-led pilot]
+```
 
-## Implement one improvement
+| Skill | Input | Result |
+| --- | --- | --- |
+| [Audit](skills/audit-kiro-workflows/SKILL.md) | Permitted Kiro configuration and optional approved sample | Workflow map, evidence gaps and up to five findings |
+| [Analyze](skills/analyze-audit-results/SKILL.md) | Audit report | Ranked options, suggested wording, test cases and rollback plan |
+| [Implement](skills/implement-audit-improvements/SKILL.md) | Selected recommendation | A proposed diff, followed by local edits only after approval |
 
-[implement-audit-improvements](skills/implement-audit-improvements/SKILL.md) previews one local workflow change from the analysis. It waits for approval of the exact patch, applies it locally and checks the result. It leaves commits, publication and the pilot to you.
+The default workflow preserves human approval of Jira ticket text and author review of a merge request (MR) diff. The toolkit itself never needs Jira or GitLab credentials.
 
-## Install
+## Quick start
 
-1. Review the skills and follow your organization's software and data policies.
-2. Copy the folders inside `skills/` into either `.kiro/skills/` in a workspace or `~/.kiro/skills/` for personal use across workspaces. Keep each folder name and its `SKILL.md` together.
-3. Open the target workspace in an approved Kiro session. Type `/` to select a skill. See [Kiro's skill documentation](https://kiro.dev/docs/skills/) for discovery details.
-
-### First run
+1. [Download the ZIP](https://github.com/mikolajnowaczyk/ai-engineering-toolkit/archive/refs/heads/main.zip) or clone this repository. Read the instructions before installing.
+2. Copy the three folders **inside** `skills/` into `.kiro/skills/` in a disposable workspace. For example, the first file should be `.kiro/skills/audit-kiro-workflows/SKILL.md`. For global discovery use `~/.kiro/skills/`. See [Kiro's skill documentation](https://kiro.dev/docs/skills/).
+3. Open the workspace in Kiro. Type `/` and select a skill. Run the following prompts **one at a time** in the same session. For a first run with fictional inputs, use the [walkthrough](examples/review-handoff.md).
 
 ```text
 /audit-kiro-workflows
-Audit the current workspace and permitted global Kiro configuration.
-Prioritize unnecessary handoffs during nightly failure resolution.
+Inspect only this workspace. Map where MR review needs manual follow-up.
 Keep the report in this session.
 ```
 
-Expect an inventory, workflow maps, up to five evidence-backed findings and a small experiment. If a location is inaccessible, the report marks the gap. Without an approved conversation sample, the skill provides a measurement sheet instead of estimating time saved.
-
-### Turn the report into a plan
-
-In the same session, run:
-
 ```text
 /analyze-audit-results
-Use the audit above. Which change should I try first to reduce manual
-review without missing regressions? Draft the change and a pilot.
+Use the report above. Pick one change that preserves review quality.
+If the evidence is weak, tell me what to measure first.
 ```
-
-In a new approved session, point the skill to an approved local report file instead. No external upload is needed.
-
-### Preview and approve a change
-
-After reviewing the analysis, run:
 
 ```text
 /implement-audit-improvements
-Preview the first recommendation from the plan above.
-Show the exact diff, checks and rollback plan. Wait for my approval.
+Preview the recommended change. Show the diff, checks and rollback.
+Wait for my approval.
 ```
 
-Inspect the scope, especially any global files. Reply in the same session with the displayed revision, for example `Approve P1-v1`, only if you accept the patch. You can also request a revision or cancel. A changed target or revised proposal requires fresh approval. If you already installed the first two skills, copy only the new folder.
+Check the proposed paths and diff. Reply with the **actual** revision ID, for example `Approve P1-v1`, or request changes or cancel. Changes to the target or proposal require a new preview. Review the local result before committing it yourself.
 
-## Data handling
+## Limits and privacy
 
-This repository contains Markdown instructions only. Audit and analysis default to read-only inspection. Implementation requests approval before local edits. These instructions cannot enforce isolation, guarantee approval handling or change how Kiro processes prompts. Keep tool permission controls enabled and use an approved model and environment. Keep workplace reports, configuration, transcripts and other internal material out of this repository.
+These skills are instructions for a model. They cannot enforce permissions, guarantee approval handling or control how a provider processes prompts. Use an approved environment, keep tool permissions enabled and start with synthetic data. No scripts or external integrations are bundled.
+
+Keep real reports, transcripts, credentials and internal configuration out of this repository, including issues and pull requests. Share reproducible examples with fictional inputs only.
+
+The examples illustrate expected behavior. No measured productivity gain is claimed.
+
+## License
+
+[MIT](LICENSE) · Mikolaj Nowaczyk
